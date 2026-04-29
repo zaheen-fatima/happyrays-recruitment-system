@@ -1,0 +1,20 @@
+# node
+node_modules/
+build/
+
+# logs
+npm-debug.log*
+
+# env
+.env
+application.properties
+# IDE
+.vscode/
+.idea/
+
+# system
+.DS_Store
+
+# backend
+target/
+*.log
