@@ -18,3 +18,9 @@ application.properties
 # backend
 target/
 *.log
+
+# uploads (IMPORTANT - resumes, files, images)
+uploads/
+upload/
+files/
+resumes/

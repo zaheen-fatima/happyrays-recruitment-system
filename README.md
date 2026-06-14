@@ -65,6 +65,13 @@ backend/ → Spring Boot API
 - Real-time data handling
 - Clean UI/UX with animations
 - End-to-end frontend-backend integration
+- Role-based authentication using JWT
+- Server-side REST API architecture
+- Fully responsive admin dashboard
+- Pagination for large datasets (Jobs, Applications, Inquiries)
+- Real-time application status updates
+- Resume upload & download system
+- Inquiry management with Email & WhatsApp integration
 
 ---
 
