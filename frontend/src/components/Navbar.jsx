@@ -53,7 +53,9 @@ export default function Navbar() {
                     <Link to="/apply-now" onClick={() => setMenuOpen(false)}>
                         Apply Now
                     </Link>
-
+                    <Link to="/check-status">
+                        Check Status
+                    </Link>
                   
 
                     <a onClick={() => scrollTo("footer-box")}>Contact Us</a>
@@ -93,7 +95,9 @@ export default function Navbar() {
                 <Link to="/apply-now" onClick={() => setMenuOpen(false)}>
                     Apply Now
                 </Link>
-
+                <Link to="/check-status">
+                    Check Status
+                </Link>
 
 
                 <a onClick={() => scrollTo("contact")}>Contact</a>

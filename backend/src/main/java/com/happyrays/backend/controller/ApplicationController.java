@@ -14,6 +14,7 @@ import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/applications")
@@ -71,10 +72,12 @@ public class ApplicationController {
             app.setResumePath(fileName);
             app.setStatus("Pending");
 
-            service.submit(app);
+            Application saved = service.submit(app);
 
-            return ResponseEntity.ok("Application submitted successfully");
-
+            return ResponseEntity.ok(Map.of(
+                    "message", "Application Submitted Successfully",
+                    "referenceNumber", saved.getReferenceNumber()
+            ));
         } catch (Exception e) {
             e.printStackTrace();
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
@@ -118,7 +121,21 @@ public class ApplicationController {
                     .body("Error updating status");
         }
     }
+    @GetMapping("/status-check/{ref}")
+    public ResponseEntity<?> checkStatus(
+            @PathVariable String ref
+    ) {
 
+        Application app =
+                service.getByReferenceNumber(ref);
+
+        if (app == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body("Reference Number Not Found");
+        }
+
+        return ResponseEntity.ok(app);
+    }
     // ================================
     // DOWNLOAD RESUME
     // ================================

@@ -113,12 +113,13 @@ export const deleteJob = async (id) => {
 // APPLICATION APIs
 // =====================
 export const applyJob = async (formData) => {
+
     const res = await fetch(`${BASE_URL}/applications`, {
         method: "POST",
         body: formData
     });
 
-    return res.text();
+    return res.json();
 };
 
 export const getApplications = async () => {
@@ -218,6 +219,18 @@ export const sendWhatsAppReply = async (id, reply) => {
         },
         body: JSON.stringify({ reply })
     });
+
+    return res.json();
+};
+export const checkApplicationStatus = async (ref) => {
+
+    const res = await fetch(
+        `${BASE_URL}/applications/status-check/${ref}`
+    );
+
+    if (!res.ok) {
+        throw new Error("Reference Number Not Found");
+    }
 
     return res.json();
 };

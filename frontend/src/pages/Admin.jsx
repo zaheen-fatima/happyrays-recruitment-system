@@ -27,10 +27,13 @@ export default function Admin() {
         location: "",
         type: ""
     });
-
+    const [editJob, setEditJob] = useState(null);
     const [replyText, setReplyText] = useState({});
     const [toast, setToast] = useState("");
     const [currentPage, setCurrentPage] = useState(1);
+    const [appCurrentPage, setAppCurrentPage] = useState(1);
+    const [inqCurrentPage, setInqCurrentPage] = useState(1);
+
 
     const [filters, setFilters] = useState({
         title: "",
@@ -38,6 +41,8 @@ export default function Admin() {
     });
 
     const jobsPerPage = 5;
+    const applicationsPerPage = 5;
+    const inquiriesPerPage = 5;
     const navigate = useNavigate();
     const token = localStorage.getItem("token");
 
@@ -115,12 +120,17 @@ export default function Admin() {
     };
 
     const deleteHandler = async (id) => {
-        const confirmDelete = window.confirm("Are you sure?");
+        const confirmDelete = window.confirm("Are you sure you want to delete this job?");
         if (!confirmDelete) return;
 
-        await deleteJob(id);
-        fetchJobs();
-        showToast("Deleted");
+        try {
+            await deleteJob(id);
+            setJobs((prev) => prev.filter(job => job.id !== id));
+            showToast("Deleted successfully");
+        } catch (err) {
+            console.log(err);
+            showToast("Delete failed (check backend/token)");
+        }
     };
 
     const openEdit = (job) => {
@@ -145,6 +155,20 @@ export default function Admin() {
     const currentJobs = filteredJobs.slice(indexOfLast - jobsPerPage, indexOfLast);
     const totalPages = Math.ceil(filteredJobs.length / jobsPerPage);
 
+    // ================= APPLICATION PAGINATION =================
+    const appIndexLast = appCurrentPage * applicationsPerPage;
+    const appIndexFirst = appIndexLast - applicationsPerPage;
+
+    const currentApplications = applications.slice(appIndexFirst, appIndexLast);
+    const appPages = Math.ceil(applications.length / applicationsPerPage);
+
+    // ================= INQUIRY PAGINATION =================
+    const inqIndexLast = inqCurrentPage * inquiriesPerPage;
+    const inqIndexFirst = inqIndexLast - inquiriesPerPage;
+
+    const currentContacts = contacts.slice(inqIndexFirst, inqIndexLast);
+    const inqPages = Math.ceil(contacts.length / inquiriesPerPage);
+
     return (
         <div className="admin-page">
 
@@ -157,7 +181,7 @@ export default function Admin() {
                 </button>
             </div>
 
-            {/* ✅ UPDATED STATS */}
+
             <div className="stats">
                 <div
                     className="card"
@@ -230,8 +254,12 @@ export default function Admin() {
                                 <td>{j.location}</td>
                                 <td>{j.type}</td>
                                 <td>
-                                    <button className="edit-btn">Edit</button>
-                                    <button className="delete-btn" onClick={() => deleteHandler(j.id)}>Delete</button>
+                                    <button
+                                        className="edit-btn"
+                                        onClick={() => openEdit(j)}
+                                    >
+                                        Edit
+                                    </button>                                    <button className="delete-btn" onClick={() => deleteHandler(j.id)}>Delete</button>
                                 </td>
                             </tr>
                         ))}
@@ -257,6 +285,7 @@ export default function Admin() {
                 <table className="applications-table">
                     <thead>
                     <tr>
+                        <th>Ref No.</th>
                         <th>Name</th>
                         <th>Job</th>
                         <th>Email</th>
@@ -266,8 +295,9 @@ export default function Admin() {
                     </thead>
 
                     <tbody>
-                    {applications.map((a) => (
+                    {currentApplications.map((a) => (
                         <tr key={a.id}>
+                            <td>{a.referenceNumber}</td>
                             <td>{a.name}</td>
                             <td>{a.jobTitle}</td>
                             <td>{a.email}</td>
@@ -297,10 +327,26 @@ export default function Admin() {
                     ))}
                     </tbody>
                 </table>
+                <div className="pagination">
+                    {Array.from({ length: appPages }, (_, i) => (
+                        <button
+                            key={i}
+                            className={appCurrentPage === i + 1 ? "active" : ""}
+                            onClick={() => setAppCurrentPage(i + 1)}
+                        >
+                            {i + 1}
+                        </button>
+                    ))}
+                </div>
             </div>
 
             {/* INQUIRIES */}
-            <div className="admin-table applications-section" ref={inquiriesRef} style={{ marginTop: "30px" }}>
+
+            <div
+                className="admin-table applications-section"
+                ref={inquiriesRef}
+                style={{ marginTop: "30px" }}
+            >
                 <h3>Inquiries</h3>
 
                 <table className="inquiry-table">
@@ -308,14 +354,17 @@ export default function Admin() {
                     <tr>
                         <th>User</th>
                         <th>Message</th>
+                        <th>Status</th>
                         <th>Reply</th>
                         <th>Actions</th>
                     </tr>
                     </thead>
 
                     <tbody>
-                    {contacts.map((c) => (
+                    {currentContacts.map((c) => (
                         <tr key={c.id}>
+
+                            {/* USER */}
                             <td className="user-cell">
                                 <div className="user-block">
                                     <span className="user-name">{c.name}</span>
@@ -324,35 +373,64 @@ export default function Admin() {
                                 </div>
                             </td>
 
-                            <td className="message-cell">{c.message}</td>
-
-                            <td>
-                                <textarea
-                                    className="reply-box"
-                                    placeholder="Write reply..."
-                                    value={replyText[c.id] || ""}
-                                    onChange={(e) =>
-                                        setReplyText({
-                                            ...replyText,
-                                            [c.id]: e.target.value
-                                        })
-                                    }
-                                />
+                            {/* MESSAGE */}
+                            <td className="message-cell">
+                                {c.message}
                             </td>
 
+                            {/* STATUS */}
+                            <td className="status-cell">
+                    <span
+                        className={
+                            c.status === "REPLIED"
+                                ? "status-badge replied"
+                                : "status-badge pending"
+                        }
+                    >
+                        {c.status || "PENDING"}
+                    </span>
+                            </td>
+
+                            {/* REPLY BOX */}
+                            <td>
+                    <textarea
+                        className="reply-box"
+                        placeholder="Write reply..."
+                        value={replyText[c.id] || ""}
+                        onChange={(e) =>
+                            setReplyText({
+                                ...replyText,
+                                [c.id]: e.target.value
+                            })
+                        }
+                    />
+                            </td>
+
+                            {/* ACTIONS */}
                             <td className="action-buttons">
+
                                 <button
                                     className="email-btn"
                                     onClick={async () => {
-                                        if (!replyText[c.id]) return showToast("Write reply first");
+
+                                        if (!replyText[c.id])
+                                            return showToast("Write reply first");
 
                                         try {
-                                            await sendEmailReply(c.id, replyText[c.id]);
+
+                                            await sendEmailReply(
+                                                c.id,
+                                                replyText[c.id]
+                                            );
+
                                             showToast("Email Sent ✅");
+
                                             fetchContacts();
+
                                         } catch (err) {
-                                            console.error(err);
+
                                             showToast("Email Failed ❌");
+
                                         }
                                     }}
                                 >
@@ -362,26 +440,121 @@ export default function Admin() {
                                 <button
                                     className="whatsapp-btn"
                                     onClick={async () => {
-                                        if (!replyText[c.id]) return showToast("Write reply first");
+
+                                        if (!replyText[c.id])
+                                            return showToast("Write reply first");
 
                                         try {
-                                            await sendWhatsAppReply(c.id, replyText[c.id]);
+
+                                            await sendWhatsAppReply(
+                                                c.id,
+                                                replyText[c.id]
+                                            );
+
                                             showToast("WhatsApp Sent ✅");
+
                                         } catch (err) {
-                                            console.error(err);
+
                                             showToast("WhatsApp Failed ❌");
+
                                         }
                                     }}
                                 >
                                     WhatsApp
                                 </button>
+
                             </td>
+
                         </tr>
                     ))}
                     </tbody>
                 </table>
+                <div className="pagination">
+                    {Array.from({ length: inqPages }, (_, i) => (
+                        <button
+                            key={i}
+                            className={inqCurrentPage === i + 1 ? "active" : ""}
+                            onClick={() => setInqCurrentPage(i + 1)}
+                        >
+                            {i + 1}
+                        </button>
+                    ))}
+                </div>
             </div>
 
+{editJob && (
+    <div className="modal">
+        <div className="modal-content">
+
+            <h3>Edit Job</h3>
+
+            <input
+                type="text"
+                value={editJob.title}
+                onChange={(e) =>
+                    setEditJob({
+                        ...editJob,
+                        title: e.target.value
+                    })
+                }
+                placeholder="Title"
+            />
+
+            <textarea
+                value={editJob.description}
+                onChange={(e) =>
+                    setEditJob({
+                        ...editJob,
+                        description: e.target.value
+                    })
+                }
+                placeholder="Description"
+            />
+
+            <input
+                type="text"
+                value={editJob.location}
+                onChange={(e) =>
+                    setEditJob({
+                        ...editJob,
+                        location: e.target.value
+                    })
+                }
+                placeholder="Location"
+            />
+
+            <select
+                value={editJob.type}
+                onChange={(e) =>
+                    setEditJob({
+                        ...editJob,
+                        type: e.target.value
+                    })
+                }
+            >
+                <option value="Noida">Noida</option>
+                <option value="Gurgaon">Gurgaon</option>
+                <option value="Pan India">Pan India</option>
+            </select>
+
+            <div className="modal-actions">
+
+                <button
+                    onClick={updateHandler}>
+                    Save
+                </button>
+
+                <button
+                     onClick={() => setEditJob(null)}
+                >
+                    Cancel
+                </button>
+
+            </div>
+
+        </div>
+    </div>
+)}
         </div>
     );
 }

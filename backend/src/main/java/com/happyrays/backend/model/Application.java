@@ -19,7 +19,7 @@ public class Application {
     private String phone;
 
     private String qualification;
-
+    private String referenceNumber;
     private String jobTitle;
     private String location;
     private String status = "Pending";

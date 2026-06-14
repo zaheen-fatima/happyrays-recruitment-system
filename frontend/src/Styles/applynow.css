@@ -97,6 +97,60 @@
     background: white;
     color: black;
 }
+.track-section{
+    max-width:900px;
+    margin:80px auto;
+    padding:50px;
+    text-align:center;
+
+    background:linear-gradient(
+            135deg,
+            #111827,
+            #1f2937
+    );
+
+    border-radius:24px;
+
+    border:1px solid rgba(255,255,255,.08);
+
+    box-shadow:
+            0 15px 40px rgba(0,0,0,.3);
+}
+
+.track-section h2{
+    color:white;
+    font-size:38px;
+    margin-bottom:15px;
+}
+
+.track-section p{
+    color:#cbd5e1;
+    font-size:18px;
+    margin-bottom:30px;
+}
+
+.track-btn{
+    display:inline-block;
+
+    background:#4f46e5;
+
+    color:white;
+    text-decoration:none;
+
+    padding:14px 28px;
+
+    border-radius:12px;
+
+    font-weight:600;
+
+    transition:.3s;
+}
+
+.track-btn:hover{
+    transform:translateY(-3px);
+
+    background:#4338ca;
+}
 
 @media (max-width: 768px) {
     .apply-hero-text {

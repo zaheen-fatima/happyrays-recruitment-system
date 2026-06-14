@@ -1,0 +1,74 @@
+.status-page{
+    min-height:100vh;
+    padding:130px 20px 60px;
+    background:#0b0b12;
+    color:white;
+    text-align:center;
+}
+
+.status-page h1{
+    font-size:40px;
+    margin-bottom:30px;
+}
+
+.status-page input{
+    width:100%;
+    max-width:500px;
+    padding:14px;
+    border:none;
+    outline:none;
+    border-radius:10px;
+    margin-bottom:20px;
+    font-size:16px;
+}
+
+.status-page button{
+    background:#4f46e5;
+    color:white;
+    border:none;
+    padding:14px 28px;
+    border-radius:10px;
+    cursor:pointer;
+    font-weight:600;
+    transition:.3s;
+}
+
+.status-page button:hover{
+    transform:translateY(-2px);
+}
+
+.status-card{
+    max-width:650px;
+    margin:40px auto;
+    background:#111827;
+    border:1px solid #1f2937;
+    border-radius:18px;
+    padding:30px;
+    text-align:left;
+    box-shadow:0 10px 30px rgba(0,0,0,.3);
+}
+
+.status-card h3{
+    color:#4f46e5;
+    margin-bottom:20px;
+}
+
+.status-card p{
+    margin:12px 0;
+    font-size:16px;
+}
+
+.status-success{
+    color:#22c55e;
+    font-weight:700;
+}
+
+.status-pending{
+    color:#f59e0b;
+    font-weight:700;
+}
+
+.status-rejected{
+    color:#ef4444;
+    font-weight:700;
+}

@@ -13,6 +13,7 @@ import "./Styles/jobs.css";
 /* FEATURE STYLES */
 import "./Styles/admin.css";
 import "./Styles/applynow.css";
+import "./Styles/status.css";
 
 /* COMPONENTS */
 import Navbar from "./components/Navbar";
@@ -30,7 +31,7 @@ import Login from "./pages/Login";
 import AdminRoute from "./routes/AdminRoute.jsx";
 
 import { Routes, Route } from "react-router-dom";
-
+import CheckStatus from "./pages/CheckStatus";
 function App() {
     return (
         <>
@@ -61,7 +62,10 @@ function App() {
                         </AdminRoute>
                     }
                 />
-
+                <Route
+                    path="/check-status"
+                    element={<CheckStatus />}
+                />
             </Routes>
 
             <Footer />

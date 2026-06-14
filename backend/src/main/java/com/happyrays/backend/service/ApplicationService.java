@@ -16,9 +16,17 @@ public class ApplicationService {
     }
 
     public Application submit(Application app) {
+
+        String ref =
+                "HRY" + System.currentTimeMillis();
+
+        app.setReferenceNumber(ref);
+
         return repo.save(app);
     }
-
+    public Application getByReferenceNumber(String ref) {
+        return repo.findByReferenceNumber(ref).orElse(null);
+    }
     public List<Application> getAll() {
         return repo.findAll();
     }
